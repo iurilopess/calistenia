@@ -31,7 +31,8 @@ button { cursor: pointer; touch-action: manipulation; }
   color: #fff;
   padding: calc(20px + env(safe-area-inset-top)) var(--gutter) 20px;
 }
-.hero > *, .filters, .count, section, .facts, .empty { max-width: 720px; margin-inline: auto; }
+.hero > * { max-width: calc(720px - 2 * var(--gutter)); margin-inline: auto; }
+.filters, .count, section, .facts, .empty { max-width: 720px; margin-inline: auto; }
 .hero h1 { font-size: clamp(32px, 9vw, 44px); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
 .hero p { margin-top: 8px; }
 .hero input {
