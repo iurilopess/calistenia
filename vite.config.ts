@@ -12,6 +12,8 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       disable: mode === 'preview-page',
       registerType: 'prompt',
+      // As ilustrações entram no pacote offline. O limite do total está em demos.test.ts.
+      workbox: { globPatterns: ['**/*.{js,css,html}', 'demos/*'] },
       includeAssets: ['apple-touch-icon.png', 'favicon.svg'],
       manifest: {
         name: 'Calistenia',

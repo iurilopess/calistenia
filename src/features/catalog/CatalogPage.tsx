@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router';
 import { filterExercises, type Catalog, type CatalogFilter } from '../../domain/catalog/catalog.ts';
 import { Category, type Exercise } from '../../domain/schemas/exercise.ts';
 import { MainNav } from '../account/MainNav.tsx';
+import { Thumb } from '../demos/Thumb.tsx';
 import { useLibrary } from '../library/library.ts';
 import { ExerciseFilters, ExerciseSearch } from './ExerciseFilters.tsx';
 import { readFilter, writeFilter } from './filter-params.ts';
@@ -71,6 +72,10 @@ export function CatalogPage() {
           </ul>
         </section>
       )}
+
+      <p className="empty">
+        <Link to="/creditos">Créditos das ilustrações</Link>
+      </p>
     </main>
   );
 }
@@ -79,7 +84,8 @@ function Row({ exercise, catalog, own }: { exercise: Exercise; catalog: Catalog;
   const required = exercise.prerequisites.map((p) => catalog.get(p.exerciseId)?.name).join(' e ');
   return (
     <li>
-      <Link to={`/exercicio/${exercise.id}`}>
+      <Link to={`/exercicio/${exercise.id}`} className="with-thumb">
+        <Thumb {...exercise} />
         <strong>{exercise.name}</strong>
         <span>
           {describeMetric(exercise)} · {describeEquipment(exercise.equipment)}

@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router';
 import type { ActiveSession, EndedSession, Session, SetLog } from '../../domain/schemas/session.ts';
 import { endSession, isItemDone, loggedSets, logSet, missingSets, nextItem, undoSet } from '../../domain/session/session.ts';
 import { startRest, type Rest } from '../../domain/timer/timer.ts';
+import { demos } from '../../data/demos.ts';
+import { Demo } from '../demos/Demo.tsx';
 import { useLibrary } from '../library/library.ts';
 import { SaveStatus } from '../library/SaveStatus.tsx';
 import { LibraryGate } from '../library/LibraryGate.tsx';
@@ -130,6 +132,12 @@ function Running({ session, onChange }: { session: ActiveSession; onChange: (ses
             Série {item.sets.length + 1} de {item.prescription.sets} · meta de {item.prescription.target} {unitName(item.metric)}
             {item.metric.unilateral && ' por lado'}
           </p>
+          {demos.has(item.exerciseId) && (
+            <details key={item.exerciseId} className="peek">
+              <summary>Ver o movimento</summary>
+              <Demo exercise={{ id: item.exerciseId, name: item.exerciseName }} />
+            </details>
+          )}
           <SetForm key={`${item.exerciseId}-${item.sets.length}`} item={item} correcting={correcting} onLog={log} />
         </section>
       ) : (

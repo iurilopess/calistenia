@@ -4,6 +4,7 @@ import type { Equipment, Exercise } from '../../domain/schemas/exercise.ts';
 import { MAX_ITEMS } from '../../domain/schemas/workout.ts';
 import { ExerciseFilters, ExerciseSearch } from '../catalog/ExerciseFilters.tsx';
 import { categoryLabel, describeMetric } from '../catalog/labels.ts';
+import { Thumb } from '../demos/Thumb.tsx';
 import { useLibrary } from '../library/library.ts';
 
 interface ExercisePickerProps {
@@ -46,7 +47,8 @@ export function ExercisePicker({ workoutName, added, full, equipment, onAdd, onC
             const included = added.has(exercise.id);
             return (
               <li key={exercise.id}>
-                <button type="button" disabled={included || full} onClick={() => onAdd(exercise)}>
+                <button type="button" className="with-thumb" disabled={included || full} onClick={() => onAdd(exercise)}>
+                  <Thumb {...exercise} />
                   <strong>{exercise.name}</strong>
                   <span>
                     {categoryLabel[exercise.category]} · {describeMetric(exercise)}

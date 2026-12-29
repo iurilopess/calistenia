@@ -55,3 +55,41 @@ test('não rola para o lado em tela estreita', async ({ page }) => {
     expect(overflow).toBeLessThanOrEqual(0);
   }
 });
+
+test('mostra as ilustrações sem internet e deixa parar a animação', async ({ page, context }) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await context.setOffline(true);
+  // Nunca abertas antes: precisam vir do pacote offline.
+  for (const [id, name] of [['push-up', 'Demonstração: Flexão'], ['pistol-squat', 'Demonstração: Agachamento pistol'], ['handstand', 'Desenho: Parada de mãos livre']] as const) {
+    await page.goto(`/exercicio/${id}`);
+    const image = page.getByRole('img', { name, exact: true });
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  }
+
+  await page.goto('/exercicio/push-up');
+  const position = () => page.getByRole('img').evaluate((img) => getComputedStyle(img).objectPosition);
+  const start = await position();
+  await expect.poll(position).not.toBe(start);
+  await page.getByRole('button', { name: 'Parar animação' }).click();
+  const stopped = await position();
+  await page.waitForTimeout(400);
+  expect(await position()).toBe(stopped);
+});
+
+test('quem pede menos movimento encontra a animação parada', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/exercicio/push-up');
+  await expect(page.getByRole('button', { name: 'Animar' })).toBeVisible();
+});
+
+test('leva aos créditos e avisa quando não há ilustração exata', async ({ page }) => {
+  await page.goto('/exercicio/ring-push-up');
+  await expect(page.getByText('Ainda sem ilustração')).toBeVisible();
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Créditos das ilustrações' }).click();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3);
+});

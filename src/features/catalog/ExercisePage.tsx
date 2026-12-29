@@ -2,6 +2,9 @@ import { useEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { Catalog } from '../../domain/catalog/catalog.ts';
 import type { Exercise } from '../../domain/schemas/exercise.ts';
+import { demos } from '../../data/demos.ts';
+import { Demo } from '../demos/Demo.tsx';
+import { Thumb } from '../demos/Thumb.tsx';
 import { useLibrary } from '../library/library.ts';
 import { OwnExerciseActions } from '../library/OwnExerciseActions.tsx';
 import { categoryLabel, describeEquipment, describeGoal, describeMetric } from './labels.ts';
@@ -51,6 +54,8 @@ export function ExercisePage() {
         <p>{categoryLabel[exercise.category]}</p>
       </header>
 
+      <Demo key={exercise.id} exercise={exercise} />
+
       <dl className="facts">
         <div>
           <dt>Como contar</dt>
@@ -61,6 +66,8 @@ export function ExercisePage() {
           <dd>{describeEquipment(exercise.equipment)}</dd>
         </div>
       </dl>
+
+      {!mine && !demos.has(exercise.id) && <p className="empty">Ainda sem ilustração: não encontramos uma de uso livre que mostre este exercício exato.</p>}
 
       {mine ? <OwnExerciseActions exercise={mine} /> : <Progression exercise={exercise} catalog={catalog} />}
     </main>
@@ -82,7 +89,8 @@ function Progression({ exercise, catalog }: { exercise: Exercise; catalog: Catal
               return (
                 required && (
                   <li key={required.id}>
-                    <Link to={`/exercicio/${required.id}`}>
+                    <Link to={`/exercicio/${required.id}`} className="with-thumb">
+                      <Thumb {...required} />
                       <strong>{required.name}</strong>
                       <span>{describeGoal(prerequisite, required)}</span>
                     </Link>
@@ -102,7 +110,8 @@ function Progression({ exercise, catalog }: { exercise: Exercise; catalog: Catal
           <ul className="rows">
             {next.map((variation) => (
               <li key={variation.id}>
-                <Link to={`/exercicio/${variation.id}`}>
+                <Link to={`/exercicio/${variation.id}`} className="with-thumb">
+                  <Thumb {...variation} />
                   <strong>{variation.name}</strong>
                   <span>{categoryLabel[variation.category]}</span>
                 </Link>

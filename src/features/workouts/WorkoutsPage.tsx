@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { MainNav } from '../account/MainNav.tsx';
+import { Thumb } from '../demos/Thumb.tsx';
 import { useLibrary } from '../library/library.ts';
 import { SaveStatus } from '../library/SaveStatus.tsx';
 import { LibraryGate } from '../library/LibraryGate.tsx';
@@ -46,6 +47,11 @@ function WorkoutList() {
               <Link to={`/treinos/${workout.id}`}>
                 <strong>{workout.name}</strong>
                 <span>{workout.items.map((item) => catalog.get(item.exerciseId)?.name ?? 'Exercício indisponível').join(', ')}</span>
+                <div className="thumbs">
+                  {workout.items.slice(0, 5).map(({ exerciseId }) => (
+                    <Thumb key={exerciseId} id={exerciseId} name={catalog.get(exerciseId)?.name ?? '?'} />
+                  ))}
+                </div>
               </Link>
             </li>
           ))}

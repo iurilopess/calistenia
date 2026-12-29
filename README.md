@@ -2,7 +2,7 @@
 
 App web instalável (PWA) para treinos de calistenia. Funciona sem internet depois da primeira abertura.
 
-Pronto até aqui: catálogo de exercícios (fatia 1), conta com login e perfil, exercícios próprios e montagem de treinos (fatia 2) e execução do treino com descanso (fatia 3).
+Pronto até aqui: catálogo de exercícios (fatia 1), conta com login e perfil, exercícios próprios e montagem de treinos (fatia 2) execução do treino com descanso (fatia 3) e ilustrações dos exercícios.
 
 ## Rodar
 
@@ -41,6 +41,8 @@ Se o WebKit não puder ser baixado, use um Chromium já instalado: `PW_CHROMIUM=
 - `src/app`: rotas e inicialização.
 - `src/ui`: componentes visuais e estilos.
 - `e2e`: testes no navegador, inclusive offline.
+
+As ilustrações ficam em `public/demos` e o mapa delas em `src/data/demos.ts`. Cada origem tem sua licença: veja `CREDITS.md`.
 
 Para mudar um exercício, edite `src/data/catalog.ts`. Não troque o `id` de um exercício já publicado: o histórico vai se referir a ele.
 

@@ -1,7 +1,9 @@
+import { Link } from 'react-router';
 import type { Exercise } from '../../domain/schemas/exercise.ts';
 import type { Prescription, WorkoutItem } from '../../domain/schemas/workout.ts';
 import { adjust, limits, stepValue, valueStep } from '../../domain/workouts/workout.ts';
 import { Stepper } from '../../ui/Stepper.tsx';
+import { Thumb } from '../demos/Thumb.tsx';
 import { describeRest, restOptions } from '../account/profile-options.ts';
 import { describePrescription, formatRpe, rpeOptions } from './describe.ts';
 
@@ -29,7 +31,8 @@ export function ItemEditor({ item, exercise, first, last, onChange, onMove, onRe
   return (
     <li>
       <details>
-        <summary>
+        <summary className="with-thumb">
+          <Thumb id={item.exerciseId} name={exercise?.name ?? '?'} />
           <strong>{exercise?.name ?? 'Exercício indisponível'}</strong>
           <span>{describePrescription(prescription, exercise)}</span>
         </summary>
@@ -60,6 +63,11 @@ export function ItemEditor({ item, exercise, first, last, onChange, onMove, onRe
             </select>
           </label>
           <div className="options">
+            {exercise && (
+              <Link to={`/exercicio/${exercise.id}`} className="link">
+                Ver exercício
+              </Link>
+            )}
             <button type="button" className="link" disabled={first} onClick={() => onMove(-1)}>
               Subir
             </button>
