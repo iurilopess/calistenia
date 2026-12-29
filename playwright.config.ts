@@ -13,7 +13,7 @@ export default defineConfig({
     ? [{ name: 'chromium', use: { ...devices['Pixel 7'], launchOptions: { executablePath: chromium } } }]
     : [{ name: 'webkit', use: { ...devices['iPhone 15'] } }],
   webServer: {
-    command: 'npm run build && npm run preview -- --port 4173 --strictPort',
+    command: 'vite build --mode e2e && vite preview --mode e2e --port 4173 --strictPort',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
   },

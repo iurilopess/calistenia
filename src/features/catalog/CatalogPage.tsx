@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { filterExercises, type Catalog, type CatalogFilter } from '../../domain/catalog/catalog.ts';
 import { Category, Equipment, type Exercise } from '../../domain/schemas/exercise.ts';
@@ -5,7 +6,13 @@ import { Chip } from '../../ui/Chip.tsx';
 import { readFilter, writeFilter } from './filter-params.ts';
 import { categoryLabel, describeEquipment, describeMetric, equipmentLabel } from './labels.ts';
 
-export function CatalogPage({ catalog }: { catalog: Catalog }) {
+interface CatalogPageProps {
+  catalog: Catalog;
+  /** Acesso à conta, no topo da tela. */
+  account?: ReactNode;
+}
+
+export function CatalogPage({ catalog, account }: CatalogPageProps) {
   const [params, setParams] = useSearchParams();
   const filter = readFilter(params);
   const change = (patch: CatalogFilter) => setParams(writeFilter({ ...filter, ...patch }), { replace: true });
@@ -23,7 +30,10 @@ export function CatalogPage({ catalog }: { catalog: Catalog }) {
     <main>
       <title>Exercícios · Calistenia</title>
       <header className="hero">
-        <h1>Exercícios</h1>
+        <div className="title">
+          <h1>Exercícios</h1>
+          {account}
+        </div>
         <input
           id="search"
           type="search"

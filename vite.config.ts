@@ -5,7 +5,7 @@ import { defineConfig } from 'vitest/config';
 // "preview-page" gera uma página única, sem instalação nem modo offline.
 export default defineConfig(({ mode }) => ({
   base: mode === 'preview-page' ? './' : '/',
-  build: { outDir: mode === 'preview-page' ? 'dist-preview' : 'dist' },
+  build: { outDir: { 'preview-page': 'dist-preview', e2e: 'dist-e2e' }[mode] ?? 'dist' },
   plugins: [
     react(),
     VitePWA({

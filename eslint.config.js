@@ -13,7 +13,7 @@ const forbid = (files, layers, message, paths = []) => ({
 });
 
 export default tseslint.config(
-  { ignores: ['dist', 'dist-preview', 'test-results', 'playwright-report'] },
+  { ignores: ['dist', 'dist-preview', 'dist-e2e', 'test-results', 'playwright-report'] },
   js.configs.recommended,
   tseslint.configs.strict,
   reactHooks.configs.flat.recommended,
@@ -28,5 +28,6 @@ export default tseslint.config(
   ),
   forbid(['src/data/**'], ['app', 'features', 'infra', 'ui'], 'Os dados só conhecem o domínio.'),
   forbid(['src/ui/**'], ['app', 'features', 'infra', 'data'], 'Componentes visuais não conhecem regras do app.'),
-  forbid(['src/features/**'], ['app'], 'Funcionalidades não dependem das rotas.'),
+  forbid(['src/features/**'], ['app', 'infra'], 'Funcionalidades recebem a infraestrutura pelos contratos do domínio.'),
+  forbid(['src/infra/**'], ['app', 'features', 'ui', 'data'], 'A infraestrutura só conhece o domínio.'),
 );

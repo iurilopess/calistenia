@@ -4,3 +4,6 @@ dist-preview
 test-results
 playwright-report
 *.local
+dist-e2e
+*-debug.log
+.firebase
