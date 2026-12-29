@@ -1,5 +1,7 @@
 import type { Profile } from './schemas/profile.ts';
+import type { Session } from './schemas/session.ts';
 import type { CustomExercise, Workout } from './schemas/workout.ts';
+import type { Rest } from './timer/timer.ts';
 
 export interface User {
   id: string;
@@ -65,17 +67,31 @@ export interface Collection<T extends { id: string }> {
   save(userId: string, item: T): Promise<void>;
 }
 
-export interface WorkoutCollection extends Collection<Workout> {
+export interface RemovableCollection<T extends { id: string }> extends Collection<T> {
   remove(userId: string, id: string): Promise<void>;
 }
 
 export interface Backend {
   auth: AuthPort;
   profiles: ProfileRepository;
-  workouts: WorkoutCollection;
+  workouts: RemovableCollection<Workout>;
+  /** A assinatura entrega só as sessões em andamento. */
+  sessions: RemovableCollection<Session>;
   /** Sem exclusão: um exercício usado em treinos é arquivado. */
   exercises: Collection<CustomExercise>;
   hasUnsentChanges(): Promise<boolean>;
   /** Aviso exibido na tela de entrada. */
   notice?: string;
+}
+
+/** Recursos do aparelho usados durante o treino. */
+export interface Device {
+  /** Mantém a tela acesa até chamar a função devolvida. Nulo quando o navegador não oferece isso. */
+  keepAwake: (() => () => void) | null;
+  /** Chame em um toque da pessoa: o iPhone só libera som depois de um. */
+  prepareSound(): void;
+  ring(): void;
+  /** O descanso fica só no aparelho, para continuar depois de reabrir a página. */
+  loadRest(sessionId: string): Rest | null;
+  saveRest(sessionId: string, rest: Rest | null): void;
 }

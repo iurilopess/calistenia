@@ -5,7 +5,9 @@ import { MAX_ITEMS, Workout as WorkoutSchema } from '../../domain/schemas/workou
 import { addItem, moveItem, nextInstant, suggestName } from '../../domain/workouts/workout.ts';
 import { useAccount } from '../account/account.ts';
 import { useLibrary } from '../library/library.ts';
+import { SaveStatus } from '../library/SaveStatus.tsx';
 import { LibraryGate } from '../library/LibraryGate.tsx';
+import { StartWorkout } from '../session/StartWorkout.tsx';
 import { ExercisePicker } from './ExercisePicker.tsx';
 import { ItemEditor } from './ItemEditor.tsx';
 
@@ -106,6 +108,11 @@ function WorkoutEditor({ id }: { id: string }) {
           A última alteração não foi salva. Tente de novo.
         </p>
       )}
+      {stored && (
+        <section aria-label="Treinar">
+          <StartWorkout workout={workout} />
+        </section>
+      )}
       <section aria-label="Montagem do treino">
         <div className="form">
           <label>
@@ -145,13 +152,7 @@ function WorkoutEditor({ id }: { id: string }) {
         <button type="button" className={empty ? 'primary add' : 'secondary'} onClick={() => setParams({ adicionar: '1' }, { state: location.state })}>
           Adicionar exercício
         </button>
-        <p className="note" role="status">
-          {empty
-            ? 'O treino é salvo quando você adiciona o primeiro exercício.'
-            : library.synced
-              ? 'Tudo salvo na sua conta.'
-              : 'Salvo neste aparelho. Será enviado quando houver internet.'}
-        </p>
+        {empty ? <p className="note">O treino é salvo quando você adiciona o primeiro exercício.</p> : <SaveStatus />}
       </section>
       {stored && (
         <section aria-label="Excluir treino">

@@ -1,9 +1,10 @@
 import { Link } from 'react-router';
 import type { CustomExercise } from '../../domain/schemas/workout.ts';
 import { useLibrary } from './library.ts';
+import { SaveStatus } from './SaveStatus.tsx';
 
 export function OwnExerciseActions({ exercise }: { exercise: CustomExercise }) {
-  const { saveExercise, saveFailed, synced } = useLibrary();
+  const { saveExercise, saveFailed } = useLibrary();
   return (
     <section aria-label="Seu exercício">
       {saveFailed && <p role="alert" className="error">A última alteração não foi salva. Tente de novo.</p>}
@@ -15,9 +16,7 @@ export function OwnExerciseActions({ exercise }: { exercise: CustomExercise }) {
           {exercise.archived ? 'Restaurar' : 'Arquivar'}
         </button>
       </div>
-      <p className="note" role="status">
-        {synced ? 'Tudo salvo na sua conta.' : 'Salvo neste aparelho. Será enviado quando houver internet.'}
-      </p>
+      <SaveStatus />
       <p className="hint">
         {exercise.archived
           ? 'Arquivado. Continua nos treinos que já o usam.'

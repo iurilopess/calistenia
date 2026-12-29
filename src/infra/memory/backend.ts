@@ -1,5 +1,6 @@
-import { AuthError, type Backend, type Collection, type ProfileSnapshot, type User } from '../../domain/ports.ts';
+import { AuthError, type Backend, type RemovableCollection, type ProfileSnapshot, type User } from '../../domain/ports.ts';
 import type { Profile } from '../../domain/schemas/profile.ts';
+import type { Session } from '../../domain/schemas/session.ts';
 import type { CustomExercise, Workout } from '../../domain/schemas/workout.ts';
 
 /** Guarda tudo na memória da página. Serve à prévia e aos testes de tela. */
@@ -57,19 +58,20 @@ export function createMemoryBackend(notice?: string): Backend {
       },
     },
     workouts: memoryCollection<Workout>(),
+    sessions: memoryCollection<Session>((session) => session.status === 'in_progress'),
     exercises: memoryCollection<CustomExercise>(),
     hasUnsentChanges: async () => false,
   };
 }
 
-function memoryCollection<T extends { id: string }>(): Collection<T> & { remove(userId: string, id: string): Promise<void> } {
+function memoryCollection<T extends { id: string }>(visible: (item: T) => boolean = () => true): RemovableCollection<T> {
   const data = new Map<string, Map<string, T>>();
   const listeners = new Set<() => void>();
   const of = (userId: string) => data.get(userId) ?? data.set(userId, new Map()).get(userId) ?? new Map<string, T>();
   const notify = () => listeners.forEach((listener) => listener());
   return {
     subscribe(userId, onChange) {
-      const emit = () => onChange({ items: [...of(userId).values()], unreadable: 0, confirmed: true, synced: true });
+      const emit = () => onChange({ items: [...of(userId).values()].filter(visible), unreadable: 0, confirmed: true, synced: true });
       listeners.add(emit);
       emit();
       return () => listeners.delete(emit);

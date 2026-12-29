@@ -8,6 +8,7 @@ import type { CustomExercise, Workout } from '../../domain/schemas/workout.ts';
 import { addItem } from '../../domain/workouts/workout.ts';
 import { AccountProvider } from '../account/AccountProvider.tsx';
 import { LibraryProvider } from '../library/LibraryProvider.tsx';
+import { DeviceContext } from '../session/device.ts';
 import { WorkoutPage } from './WorkoutPage.tsx';
 import { WorkoutsPage } from './WorkoutsPage.tsx';
 
@@ -41,6 +42,7 @@ function fake(workouts: Workout[]) {
       save: vi.fn(async () => {}),
       remove: vi.fn(async () => {}),
     },
+    sessions: { subscribe: () => () => {}, save: vi.fn(), remove: vi.fn() },
     exercises: {
       subscribe: (_, onChange) => (onChange({ items: [] as CustomExercise[], unreadable: 0, confirmed: true, synced: true }), () => {}),
       save: vi.fn(async () => {}),
@@ -56,10 +58,12 @@ function open(backend: Backend, entry: string | { pathname: string; state: unkno
     <MemoryRouter initialEntries={[entry]}>
       <AccountProvider load={load}>
         <LibraryProvider catalog={catalog}>
+          <DeviceContext value={{ keepAwake: null, prepareSound: vi.fn(), ring: vi.fn(), loadRest: () => null, saveRest: vi.fn() }}>
           <Routes>
             <Route path="/treinos" element={<WorkoutsPage />} />
             <Route path="/treinos/:id" element={<WorkoutPage />} />
           </Routes>
+          </DeviceContext>
         </LibraryProvider>
       </AccountProvider>
     </MemoryRouter>,
@@ -99,7 +103,7 @@ describe('montagem de treino', () => {
     open(backend, '/treinos/treino-a');
     expect(await screen.findByText(/Tudo salvo/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Nome do treino'), { target: { value: 'B' } });
-    expect(screen.getByText(/Salvo neste aparelho/)).toBeTruthy();
+    expect(screen.getByText('Salvando…')).toBeTruthy();
     emit([lastSaved(backend) as Workout]);
     expect(screen.getByText(/Tudo salvo/)).toBeTruthy();
   });
@@ -112,6 +116,7 @@ describe('montagem de treino', () => {
     fireEvent.blur(name);
     emit([workout]);
     expect(name.value).toBe('Meu nome');
+    await act(async () => {}); // o servidor confirma a gravação
     emit([{ ...workout, name: 'Do outro aparelho', updatedAt: '2099-01-01T00:00:00.000Z' }]);
     expect(name.value).toBe('Do outro aparelho');
     fireEvent.change(name, { target: { value: 'Por cima' } });

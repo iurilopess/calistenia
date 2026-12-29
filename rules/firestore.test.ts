@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 
 let env: RulesTestEnvironment;
@@ -121,6 +121,44 @@ describe('exercícios próprios', () => {
     ['categoria desconhecida', { ...exercise, category: 'cardio' }],
     ['métrica desconhecida', { ...exercise, metric: { kind: 'km', unilateral: false } }],
     ['pré-requisito', { ...exercise, prerequisites: [{ exerciseId: 'push-up', sets: 3, value: 8 }] }],
+  ])('recusa %s', async (_, data) => {
+    await assertFails(setDoc(doc(as('ana'), path), data));
+  });
+});
+
+describe('sessões', () => {
+  const session = {
+    id: 'sessao-1', workoutId: 'treino-a', workoutName: 'A', startedAt: '2026-12-29T12:00:00.000Z', status: 'in_progress',
+    items: [{ exerciseId: 'push-up' }],
+  };
+  const ended = { ...session, status: 'completed', endedAt: '2026-12-29T13:00:00.000Z' };
+  const path = 'users/ana/sessions/sessao-1';
+
+  it('a própria pessoa registra, consulta as abertas, conclui e apaga, mas não edita depois de concluir', async () => {
+    const mine = doc(as('ana'), path);
+    await assertSucceeds(setDoc(mine, session));
+    await assertSucceeds(getDocs(query(collection(as('ana'), 'users/ana/sessions'), where('status', '==', 'in_progress'))));
+    await assertFails(setDoc(mine, { ...session, startedAt: '2020-01-01T00:00:00.000Z' }));
+    await assertSucceeds(setDoc(mine, ended));
+    await assertFails(setDoc(mine, session));
+    await assertFails(setDoc(mine, { ...ended, workoutName: 'B' }));
+    await assertSucceeds(deleteDoc(mine));
+  });
+
+  it('outra conta e visitante não têm acesso', async () => {
+    await assertSucceeds(setDoc(doc(as('ana'), path), session));
+    for (const db of [as('bia'), visitor()]) {
+      await assertFails(getDoc(doc(db, path)));
+      await assertFails(setDoc(doc(db, path), ended));
+      await assertFails(deleteDoc(doc(db, path)));
+    }
+  });
+
+  it.each([
+    ['aberta com término', { ...session, endedAt: ended.endedAt }],
+    ['concluída sem término', { ...session, status: 'completed' }],
+    ['situação desconhecida', { ...ended, status: 'outra' }],
+    ['sem itens', { ...session, items: [] }],
   ])('recusa %s', async (_, data) => {
     await assertFails(setDoc(doc(as('ana'), path), data));
   });

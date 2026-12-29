@@ -1,13 +1,18 @@
-import { collection, doc, onSnapshot, setDoc, type Firestore } from 'firebase/firestore';
+import { collection, deleteDoc, doc, onSnapshot, query, setDoc, type Firestore, type QueryConstraint } from 'firebase/firestore';
 import { z } from 'zod';
-import type { Collection } from '../../domain/ports.ts';
+import type { RemovableCollection } from '../../domain/ports.ts';
 
 /** Registros em users/{conta}/{name}/{id}, validados na leitura e na gravação. */
-export function firestoreCollection<T extends { id: string }>(db: Firestore, name: string, schema: z.ZodType<T>): Collection<T> {
+export function firestoreCollection<T extends { id: string }>(
+  db: Firestore,
+  name: string,
+  schema: z.ZodType<T>,
+  ...constraints: QueryConstraint[]
+): RemovableCollection<T> {
   return {
     subscribe: (userId, onChange, onError) =>
       onSnapshot(
-        collection(db, 'users', userId, name),
+        query(collection(db, 'users', userId, name), ...constraints),
         { includeMetadataChanges: true },
         (snapshot) => {
           const items: T[] = [];
@@ -29,6 +34,7 @@ export function firestoreCollection<T extends { id: string }>(db: Firestore, nam
         },
         onError,
       ),
+    remove: (userId, id) => deleteDoc(doc(db, 'users', userId, name, id)),
     save: async (userId, item) => setDoc(doc(db, 'users', userId, name, item.id), schema.parse(item) as object),
   };
 }

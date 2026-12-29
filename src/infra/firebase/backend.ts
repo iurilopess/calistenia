@@ -14,7 +14,6 @@ import {
   CACHE_SIZE_UNLIMITED,
   clearIndexedDbPersistence,
   connectFirestoreEmulator,
-  deleteDoc,
   doc,
   initializeFirestore,
   onSnapshot,
@@ -23,9 +22,11 @@ import {
   serverTimestamp,
   setDoc,
   waitForPendingWrites,
+  where,
 } from 'firebase/firestore';
 import type { Backend } from '../../domain/ports.ts';
 import { Profile } from '../../domain/schemas/profile.ts';
+import { Session } from '../../domain/schemas/session.ts';
 import { CustomExercise, Workout } from '../../domain/schemas/workout.ts';
 import { toAuthError } from './auth-errors.ts';
 import { firestoreCollection } from './collection.ts';
@@ -120,10 +121,8 @@ export async function createFirebaseBackend({ options, emulator }: FirebaseConfi
         setDoc(doc(db, 'users', userId), { profile: Profile.parse(profile), updatedAt: serverTimestamp() }),
     },
 
-    workouts: {
-      ...firestoreCollection(db, 'workouts', Workout),
-      remove: (userId, id) => deleteDoc(doc(db, 'users', userId, 'workouts', id)),
-    },
+    workouts: firestoreCollection(db, 'workouts', Workout),
+    sessions: firestoreCollection(db, 'sessions', Session, where('status', '==', 'in_progress')),
     exercises: firestoreCollection(db, 'exercises', CustomExercise),
 
     hasUnsentChanges: () =>

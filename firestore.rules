@@ -25,6 +25,15 @@ service cloud.firestore {
         && request.resource.data.metric == resource.data.metric;
     }
 
+    match /users/{userId}/sessions/{sessionId} {
+      allow read, delete: if isOwner(userId);
+      allow create: if isOwner(userId) && isSession(request.resource.data, sessionId);
+      // Um treino terminado não é editado, só apagado.
+      allow update: if isOwner(userId) && isSession(request.resource.data, sessionId)
+        && resource.data.status == 'in_progress'
+        && request.resource.data.startedAt == resource.data.startedAt;
+    }
+
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
@@ -51,6 +60,20 @@ service cloud.firestore {
         && isName(workout.name, 80)
         && workout.items is list && workout.items.size() > 0 && workout.items.size() <= 30
         && workout.updatedAt is string && workout.updatedAt.size() <= 40;
+    }
+
+    function isSession(session, id) {
+      let fields = ['id', 'workoutId', 'workoutName', 'startedAt', 'items', 'status'];
+      return isId(id)
+        && session.keys().hasAll(fields)
+        && session.keys().hasOnly(session.status == 'in_progress' ? fields : fields.concat(['endedAt']))
+        && session.id == id
+        && (session.workoutId == null || (session.workoutId is string && isId(session.workoutId)))
+        && isName(session.workoutName, 80)
+        && session.startedAt is string && session.startedAt.size() <= 40
+        && session.items is list && session.items.size() > 0 && session.items.size() <= 30
+        && session.status in ['in_progress', 'completed', 'abandoned']
+        && (session.status == 'in_progress' || (session.endedAt is string && session.endedAt.size() <= 40));
     }
 
     function isExercise(exercise, id) {

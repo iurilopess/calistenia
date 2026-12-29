@@ -2,7 +2,7 @@
 
 App web instalável (PWA) para treinos de calistenia. Funciona sem internet depois da primeira abertura.
 
-Pronto até aqui: catálogo de exercícios (fatia 1), conta com login e perfil, exercícios próprios e montagem de treinos (fatia 2).
+Pronto até aqui: catálogo de exercícios (fatia 1), conta com login e perfil, exercícios próprios e montagem de treinos (fatia 2) e execução do treino com descanso (fatia 3).
 
 ## Rodar
 
