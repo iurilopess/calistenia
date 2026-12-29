@@ -41,7 +41,7 @@ describe('perfil', () => {
   it('ninguém lista contas, apaga perfis ou usa outros caminhos', async () => {
     await assertFails(getDocs(collection(as('ana'), 'users')));
     await assertFails(deleteDoc(doc(as('ana'), 'users/ana')));
-    await assertFails(setDoc(doc(as('ana'), 'users/ana/extra/x'), { a: 1 }));
+    await assertFails(setDoc(doc(as('ana'), 'users/ana/extra/abc'), { a: 1 }));
     await assertFails(setDoc(doc(as('ana'), 'outros/x'), { a: 1 }));
   });
 
@@ -61,5 +61,67 @@ describe('perfil', () => {
   it('recusa data escolhida pelo aparelho e campo extra no documento', async () => {
     await assertFails(setDoc(doc(as('ana'), 'users/ana'), { profile, updatedAt: new Date(0) }));
     await assertFails(setDoc(doc(as('ana'), 'users/ana'), { ...record(), plano: 'pro' }));
+  });
+});
+
+describe('treinos', () => {
+  const item = { exerciseId: 'push-up', prescription: { sets: 3, min: 8, max: 12, target: 8, targetRpe: 8, restSeconds: 90 } };
+  const workout = { id: 'treino-a', name: 'A', items: [item], updatedAt: '2026-12-29T12:00:00.000Z' };
+  const path = 'users/ana/workouts/treino-a';
+
+  it('a própria pessoa grava, lista e exclui', async () => {
+    await assertSucceeds(setDoc(doc(as('ana'), path), workout));
+    await assertSucceeds(getDocs(collection(as('ana'), 'users/ana/workouts')));
+    await assertSucceeds(deleteDoc(doc(as('ana'), path)));
+  });
+
+  it('outra conta e visitante não leem, gravam nem excluem', async () => {
+    await assertSucceeds(setDoc(doc(as('ana'), path), workout));
+    for (const db of [as('bia'), visitor()]) {
+      await assertFails(getDoc(doc(db, path)));
+      await assertFails(getDocs(collection(db, 'users/ana/workouts')));
+      await assertFails(setDoc(doc(db, path), workout));
+      await assertFails(deleteDoc(doc(db, path)));
+    }
+  });
+
+  it.each([
+    ['sem itens', { ...workout, items: [] }],
+    ['itens demais', { ...workout, items: Array(31).fill(item) }],
+    ['nome longo', { ...workout, name: 'a'.repeat(81) }],
+    ['id diferente do caminho', { ...workout, id: 'outro' }],
+    ['campo a mais', { ...workout, extra: 1 }],
+  ])('recusa %s', async (_, data) => {
+    await assertFails(setDoc(doc(as('ana'), path), data));
+  });
+});
+
+describe('exercícios próprios', () => {
+  const exercise = {
+    id: 'meu-ex', name: 'Meu', category: 'push', equipment: ['bar'],
+    metric: { kind: 'reps', unilateral: false }, prerequisites: [], archived: false,
+  };
+  const path = 'users/ana/exercises/meu-ex';
+
+  it('a própria pessoa cria, edita e arquiva, mas não troca a métrica nem exclui', async () => {
+    const mine = doc(as('ana'), path);
+    await assertSucceeds(setDoc(mine, exercise));
+    await assertSucceeds(setDoc(mine, { ...exercise, name: 'Novo', archived: true }));
+    await assertFails(setDoc(mine, { ...exercise, metric: { kind: 'hold', unilateral: false } }));
+    await assertFails(deleteDoc(mine));
+  });
+
+  it('outra conta não lê nem grava', async () => {
+    await assertSucceeds(setDoc(doc(as('ana'), path), exercise));
+    await assertFails(getDoc(doc(as('bia'), path)));
+    await assertFails(setDoc(doc(as('bia'), path), exercise));
+  });
+
+  it.each([
+    ['categoria desconhecida', { ...exercise, category: 'cardio' }],
+    ['métrica desconhecida', { ...exercise, metric: { kind: 'km', unilateral: false } }],
+    ['pré-requisito', { ...exercise, prerequisites: [{ exerciseId: 'push-up', sets: 3, value: 8 }] }],
+  ])('recusa %s', async (_, data) => {
+    await assertFails(setDoc(doc(as('ana'), path), data));
   });
 });

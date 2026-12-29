@@ -1,10 +1,14 @@
 import { useEffect } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { Catalog } from '../../domain/catalog/catalog.ts';
+import type { Exercise } from '../../domain/schemas/exercise.ts';
+import { useLibrary } from '../library/library.ts';
+import { OwnExerciseActions } from '../library/OwnExerciseActions.tsx';
 import { categoryLabel, describeEquipment, describeGoal, describeMetric } from './labels.ts';
 
-export function ExercisePage({ catalog }: { catalog: Catalog }) {
+export function ExercisePage() {
   const { id = '' } = useParams();
+  const { catalog, own, status } = useLibrary();
   const exercise = catalog.get(id);
   const navigate = useNavigate();
   const location = useLocation();
@@ -15,6 +19,9 @@ export function ExercisePage({ catalog }: { catalog: Catalog }) {
 
   // Quem abriu o link direto não tem para onde voltar dentro do app.
   const back = () => (location.key === 'default' ? navigate('/') : navigate(-1));
+
+  // Pode ser um exercício próprio que ainda está chegando.
+  if (!exercise && status === 'loading') return <p className="empty" role="status">Carregando…</p>;
 
   if (!exercise) {
     return (
@@ -30,7 +37,7 @@ export function ExercisePage({ catalog }: { catalog: Catalog }) {
     );
   }
 
-  const next = catalog.next(exercise.id);
+  const mine = own.get(exercise.id);
   return (
     <main>
       <title>{`${exercise.name} · Calistenia`}</title>
@@ -55,6 +62,15 @@ export function ExercisePage({ catalog }: { catalog: Catalog }) {
         </div>
       </dl>
 
+      {mine ? <OwnExerciseActions exercise={mine} /> : <Progression exercise={exercise} catalog={catalog} />}
+    </main>
+  );
+}
+
+function Progression({ exercise, catalog }: { exercise: Exercise; catalog: Catalog }) {
+  const next = catalog.next(exercise.id);
+  return (
+    <>
       <section aria-labelledby="before">
         <h2 id="before">Antes de começar</h2>
         {exercise.prerequisites.length === 0 ? (
@@ -95,6 +111,6 @@ export function ExercisePage({ catalog }: { catalog: Catalog }) {
           </ul>
         )}
       </section>
-    </main>
+    </>
   );
 }

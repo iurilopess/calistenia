@@ -14,6 +14,7 @@ import {
   CACHE_SIZE_UNLIMITED,
   clearIndexedDbPersistence,
   connectFirestoreEmulator,
+  deleteDoc,
   doc,
   initializeFirestore,
   onSnapshot,
@@ -25,13 +26,17 @@ import {
 } from 'firebase/firestore';
 import type { Backend } from '../../domain/ports.ts';
 import { Profile } from '../../domain/schemas/profile.ts';
+import { CustomExercise, Workout } from '../../domain/schemas/workout.ts';
 import { toAuthError } from './auth-errors.ts';
+import { firestoreCollection } from './collection.ts';
 import type { FirebaseConfig } from './config.ts';
+import { releaseStorageOnFreeze } from './page-freeze.ts';
 
 const CLEAR_KEY = 'clear-local-data';
 const PENDING_TIMEOUT_MS = 1500;
 
 export async function createFirebaseBackend({ options, emulator }: FirebaseConfig): Promise<Backend> {
+  releaseStorageOnFreeze(() => location.reload());
   const app = initializeApp(options);
   const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
   const db = initializeFirestore(app, {
@@ -114,6 +119,12 @@ export async function createFirebaseBackend({ options, emulator }: FirebaseConfi
       save: (userId, profile) =>
         setDoc(doc(db, 'users', userId), { profile: Profile.parse(profile), updatedAt: serverTimestamp() }),
     },
+
+    workouts: {
+      ...firestoreCollection(db, 'workouts', Workout),
+      remove: (userId, id) => deleteDoc(doc(db, 'users', userId, 'workouts', id)),
+    },
+    exercises: firestoreCollection(db, 'exercises', CustomExercise),
 
     hasUnsentChanges: () =>
       Promise.race([

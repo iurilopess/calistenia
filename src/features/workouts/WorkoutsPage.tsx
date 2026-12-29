@@ -1,0 +1,55 @@
+import { Link } from 'react-router';
+import { MainNav } from '../account/MainNav.tsx';
+import { useLibrary } from '../library/library.ts';
+import { LibraryGate } from '../library/LibraryGate.tsx';
+
+export function WorkoutsPage() {
+  return (
+    <main>
+      <title>Treinos · Calistenia</title>
+      <header className="hero">
+        <MainNav />
+        <h1>Treinos</h1>
+      </header>
+      <LibraryGate purpose="montar treinos">
+        <WorkoutList />
+      </LibraryGate>
+    </main>
+  );
+}
+
+function WorkoutList() {
+  const { workouts, catalog, confirmed, synced, unreadable } = useLibrary();
+  return (
+    <section aria-label="Seus treinos">
+      {/* O id nasce aqui para que o endereço do treino não mude depois da primeira gravação. */}
+      <Link to={`/treinos/${crypto.randomUUID()}`} state={{ isNew: true }} className="primary">
+        Montar treino
+      </Link>
+      {workouts.length === 0 ? (
+        <p className="note">
+          {confirmed
+            ? 'Você ainda não tem treinos.'
+            : 'Nenhum treino neste aparelho. Se você já montou algum, conecte-se à internet para carregá-lo.'}
+        </p>
+      ) : (
+        <ul className="rows">
+          {workouts.map((workout) => (
+            <li key={workout.id}>
+              <Link to={`/treinos/${workout.id}`}>
+                <strong>{workout.name}</strong>
+                <span>{workout.items.map((item) => catalog.get(item.exerciseId)?.name ?? 'Exercício indisponível').join(', ')}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {!synced && <p className="note" role="status">Salvo neste aparelho. Será enviado quando houver internet.</p>}
+      {unreadable > 0 && (
+        <p className="note" role="alert">
+          Há itens da sua conta que esta versão do app não consegue abrir. Eles continuam guardados. Atualize o app para vê-los.
+        </p>
+      )}
+    </section>
+  );
+}

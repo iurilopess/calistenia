@@ -2,9 +2,10 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
+// BASE_PATH é a pasta do endereço publicado, como "/calistenia/" no GitHub Pages.
 // "preview-page" gera uma página única, sem instalação nem modo offline.
 export default defineConfig(({ mode }) => ({
-  base: mode === 'preview-page' ? './' : '/',
+  base: mode === 'preview-page' ? './' : (process.env.BASE_PATH ?? '/'),
   build: { outDir: { 'preview-page': 'dist-preview', e2e: 'dist-e2e' }[mode] ?? 'dist' },
   plugins: [
     react(),
@@ -17,7 +18,7 @@ export default defineConfig(({ mode }) => ({
         short_name: 'Calistenia',
         description: 'Catálogo e treinos de calistenia, com ou sem internet.',
         lang: 'pt-BR',
-        start_url: '/',
+        start_url: '.',
         display: 'standalone',
         background_color: '#1238c9',
         theme_color: '#1238c9',

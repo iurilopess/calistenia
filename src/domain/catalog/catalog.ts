@@ -35,6 +35,13 @@ export function createCatalog(input: unknown): Catalog {
   };
 }
 
+/** Acrescenta os exercícios da pessoa ao fim do catálogo. Um id do catálogo nunca é substituído. */
+export function extendCatalog(base: Catalog, custom: readonly Exercise[]): Catalog {
+  const own = custom.filter((e) => !base.get(e.id)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+  const byId = new Map(own.map((e) => [e.id, e]));
+  return { exercises: [...base.exercises, ...own], get: (id) => base.get(id) ?? byId.get(id), next: base.next };
+}
+
 /** Tamanho da maior cadeia de pré-requisitos até cada exercício. */
 function measureDepths(byId: ReadonlyMap<string, Exercise>): ReadonlyMap<string, number> {
   const depths = new Map<string, number>();

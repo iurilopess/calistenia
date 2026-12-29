@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import type { Exercise } from '../schemas/exercise.ts';
-import { CatalogError, createCatalog, filterExercises } from './catalog.ts';
+import { CatalogError, createCatalog, extendCatalog, filterExercises } from './catalog.ts';
 
 const make = (id: string, requires: string[] = [], extra: Partial<Exercise> = {}): Exercise => ({
   id,
@@ -77,4 +77,16 @@ describe('filterExercises', () => {
     expect(ids({ query: ' argolas merg ' })).toEqual(['ring-dip']);
   });
   it('combina os filtros', () => expect(ids({ category: 'push', equipment: ['bar'] })).toEqual([]));
+});
+
+describe('exercícios próprios no catálogo', () => {
+  const make = (id: string, name: string) => ({
+    id, name, category: 'push' as const, equipment: ['floor' as const], metric: { kind: 'reps' as const, unilateral: false }, prerequisites: [],
+  });
+  it('entram no fim, em ordem alfabética, sem substituir um id do catálogo', () => {
+    const extended = extendCatalog(createCatalog([make('base', 'Base')]), [make('zzz', 'Zíper'), make('aaa', 'Ângulo'), make('base', 'Falso')]);
+    expect(extended.exercises.map((e) => e.name)).toEqual(['Base', 'Ângulo', 'Zíper']);
+    expect(extended.get('base')?.name).toBe('Base');
+    expect(extended.get('zzz')?.name).toBe('Zíper');
+  });
 });

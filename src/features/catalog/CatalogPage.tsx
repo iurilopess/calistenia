@@ -1,70 +1,33 @@
-import type { ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { filterExercises, type Catalog, type CatalogFilter } from '../../domain/catalog/catalog.ts';
-import { Category, Equipment, type Exercise } from '../../domain/schemas/exercise.ts';
-import { Chip } from '../../ui/Chip.tsx';
+import { Category, type Exercise } from '../../domain/schemas/exercise.ts';
+import { MainNav } from '../account/MainNav.tsx';
+import { useLibrary } from '../library/library.ts';
+import { ExerciseFilters, ExerciseSearch } from './ExerciseFilters.tsx';
 import { readFilter, writeFilter } from './filter-params.ts';
-import { categoryLabel, describeEquipment, describeMetric, equipmentLabel } from './labels.ts';
+import { categoryLabel, describeEquipment, describeMetric } from './labels.ts';
 
-interface CatalogPageProps {
-  catalog: Catalog;
-  /** Acesso à conta, no topo da tela. */
-  account?: ReactNode;
-}
-
-export function CatalogPage({ catalog, account }: CatalogPageProps) {
+export function CatalogPage() {
+  const { catalog, own, status } = useLibrary();
   const [params, setParams] = useSearchParams();
   const filter = readFilter(params);
   const change = (patch: CatalogFilter) => setParams(writeFilter({ ...filter, ...patch }), { replace: true });
-  const toggle = (item: Equipment) =>
-    change({
-      equipment: filter.equipment.includes(item)
-        ? filter.equipment.filter((other) => other !== item)
-        : [...filter.equipment, item],
-    });
 
-  const found = filterExercises(catalog.exercises, filter);
+  const matches = filterExercises(catalog.exercises, filter);
+  const found = matches.filter((exercise) => !own.get(exercise.id)?.archived);
+  const archived = matches.filter((exercise) => own.get(exercise.id)?.archived);
   const active = params.size > 0;
 
   return (
     <main>
       <title>Exercícios · Calistenia</title>
       <header className="hero">
-        <div className="title">
-          <h1>Exercícios</h1>
-          {account}
-        </div>
-        <input
-          id="search"
-          type="search"
-          aria-label="Buscar exercício"
-          placeholder="Buscar exercício"
-          autoComplete="off"
-          value={filter.query}
-          onChange={(event) => change({ query: event.target.value })}
-        />
+        <MainNav />
+        <h1>Exercícios</h1>
+        <ExerciseSearch filter={filter} onChange={change} />
       </header>
 
-      <div className="filters">
-        <div role="group" aria-label="Categoria" className="chips">
-          {Category.options.map((category) => (
-            <Chip
-              key={category}
-              pressed={filter.category === category}
-              onClick={() => change({ category: filter.category === category ? undefined : category })}
-            >
-              {categoryLabel[category]}
-            </Chip>
-          ))}
-        </div>
-        <div role="group" aria-label="Equipamento disponível" className="chips">
-          {Equipment.options.map((item) => (
-            <Chip key={item} pressed={filter.equipment.includes(item)} onClick={() => toggle(item)}>
-              {equipmentLabel[item]}
-            </Chip>
-          ))}
-        </div>
-      </div>
+      <ExerciseFilters filter={filter} onChange={change} />
 
       <div className="count">
         <p role="status">{found.length === 1 ? '1 exercício' : `${found.length} exercícios`}</p>
@@ -72,6 +35,11 @@ export function CatalogPage({ catalog, account }: CatalogPageProps) {
           <button type="button" className="link" onClick={() => setParams({}, { replace: true })}>
             Limpar filtros
           </button>
+        )}
+        {status === 'ready' && !active && (
+          <Link to="/exercicio/novo" className="link">
+            Criar exercício
+          </Link>
         )}
       </div>
 
@@ -85,18 +53,29 @@ export function CatalogPage({ catalog, account }: CatalogPageProps) {
               <h2 id={`group-${category}`}>{categoryLabel[category]}</h2>
               <ul className="rows">
                 {group.map((exercise) => (
-                  <Row key={exercise.id} exercise={exercise} catalog={catalog} />
+                  <Row key={exercise.id} exercise={exercise} catalog={catalog} own={own.has(exercise.id)} />
                 ))}
               </ul>
             </section>
           )
         );
       })}
+
+      {archived.length > 0 && (
+        <section aria-labelledby="archived">
+          <h2 id="archived">Arquivados</h2>
+          <ul className="rows">
+            {archived.map((exercise) => (
+              <Row key={exercise.id} exercise={exercise} catalog={catalog} own />
+            ))}
+          </ul>
+        </section>
+      )}
     </main>
   );
 }
 
-function Row({ exercise, catalog }: { exercise: Exercise; catalog: Catalog }) {
+function Row({ exercise, catalog, own }: { exercise: Exercise; catalog: Catalog; own: boolean }) {
   const required = exercise.prerequisites.map((p) => catalog.get(p.exerciseId)?.name).join(' e ');
   return (
     <li>
@@ -105,7 +84,7 @@ function Row({ exercise, catalog }: { exercise: Exercise; catalog: Catalog }) {
         <span>
           {describeMetric(exercise)} · {describeEquipment(exercise.equipment)}
         </span>
-        <span>{required ? `Depois de ${required}` : 'Ponto de partida'}</span>
+        <span>{own ? 'Criado por você' : required ? `Depois de ${required}` : 'Ponto de partida'}</span>
       </Link>
     </li>
   );

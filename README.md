@@ -2,7 +2,7 @@
 
 App web instalável (PWA) para treinos de calistenia. Funciona sem internet depois da primeira abertura.
 
-Pronto até aqui: catálogo de exercícios (fatia 1) e conta com login e perfil (primeiro módulo da fatia 2).
+Pronto até aqui: catálogo de exercícios (fatia 1), conta com login e perfil, exercícios próprios e montagem de treinos (fatia 2).
 
 ## Rodar
 
@@ -45,3 +45,8 @@ Se o WebKit não puder ser baixado, use um Chromium já instalado: `PW_CHROMIUM=
 Para mudar um exercício, edite `src/data/catalog.ts`. Não troque o `id` de um exercício já publicado: o histórico vai se referir a ele.
 
 `firestore.rules` repete os limites do schema de perfil. Ao mudar `src/domain/schemas/profile.ts`, mude os dois.
+
+## Publicar
+
+`.github/workflows/publish.yml` valida e publica no GitHub Pages a cada envio para `main`, sem chaves nem senhas.
+As regras de acesso são publicadas à parte: cole `firestore.rules` na aba Rules do Firestore e toque em Publish.

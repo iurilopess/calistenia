@@ -18,6 +18,8 @@ function fakeBackend(snapshot: ProfileSnapshot, overrides: Partial<Backend> = {}
       signUp: vi.fn(), signIn: vi.fn(), resetPassword: vi.fn(), signOut: vi.fn(async () => {}),
     },
     profiles: { subscribe: (_, onChange) => (onChange(snapshot), () => {}), save: vi.fn(async () => {}) },
+    workouts: { subscribe: () => () => {}, save: vi.fn(), remove: vi.fn() },
+    exercises: { subscribe: () => () => {}, save: vi.fn() },
     hasUnsentChanges: async () => false,
     ...overrides,
   };

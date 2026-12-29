@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
 import type { Profile } from '../../domain/schemas/profile.ts';
 import { useAccount, type AccountState } from './account.ts';
 import { AuthForm } from './AuthForm.tsx';
+import { MainNav } from './MainNav.tsx';
 import { describeRest, equipmentNames } from './profile-options.ts';
 import { ProfileForm } from './ProfileForm.tsx';
 
@@ -12,11 +12,7 @@ export function AccountPage() {
     <main>
       <title>Conta · Calistenia</title>
       <header className="hero">
-        <nav aria-label="Navegação">
-          <Link to="/" className="back">
-            Exercícios
-          </Link>
-        </nav>
+        <MainNav />
         <h1>Conta</h1>
         {account.status === 'signed-in' && <p>{account.user.email}</p>}
       </header>
@@ -38,7 +34,7 @@ function Content({ account }: { account: AccountState }) {
         <>
           <p className="intro">
             {account.backend.notice ??
-              'Com uma conta, seu perfil acompanha você em outros aparelhos. O primeiro acesso precisa de internet.'}
+              'Com uma conta, seus treinos e seu perfil acompanham você em outros aparelhos. O primeiro acesso precisa de internet.'}
           </p>
           <AuthForm auth={account.backend.auth} />
         </>

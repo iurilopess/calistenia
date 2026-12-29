@@ -12,22 +12,69 @@ service cloud.firestore {
         && isProfile(request.resource.data.profile);
     }
 
+    match /users/{userId}/workouts/{workoutId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isWorkout(request.resource.data, workoutId);
+    }
+
+    match /users/{userId}/exercises/{exerciseId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isExercise(request.resource.data, exerciseId);
+      // Trocar a métrica mudaria o sentido dos treinos já montados.
+      allow update: if isOwner(userId) && isExercise(request.resource.data, exerciseId)
+        && request.resource.data.metric == resource.data.metric;
+    }
+
     function isOwner(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
 
-    // Espelha src/domain/schemas/profile.ts.
+    function isId(id) {
+      return id.matches('^[a-z0-9-]{3,64}$');
+    }
+
+    function isName(name, limit) {
+      return name is string && name.size() > 0 && name.size() <= limit;
+    }
+
+    function isEquipment(equipment) {
+      return equipment is list && equipment.size() > 0 && equipment.size() <= 3
+        && equipment.hasOnly(['floor', 'bar', 'rings']);
+    }
+
+    // As regras não percorrem listas: o conteúdo de cada item é validado pelo app ao ler.
+    function isWorkout(workout, id) {
+      return isId(id)
+        && workout.keys().hasAll(['id', 'name', 'items', 'updatedAt'])
+        && workout.keys().hasOnly(['id', 'name', 'items', 'updatedAt'])
+        && workout.id == id
+        && isName(workout.name, 80)
+        && workout.items is list && workout.items.size() > 0 && workout.items.size() <= 30
+        && workout.updatedAt is string && workout.updatedAt.size() <= 40;
+    }
+
+    function isExercise(exercise, id) {
+      let fields = ['id', 'name', 'category', 'equipment', 'metric', 'prerequisites', 'archived'];
+      return isId(id)
+        && exercise.keys().hasAll(fields) && exercise.keys().hasOnly(fields)
+        && exercise.id == id
+        && isName(exercise.name, 80)
+        && exercise.category in ['push', 'pull', 'legs', 'core', 'skill']
+        && isEquipment(exercise.equipment)
+        && exercise.metric.keys().hasOnly(['kind', 'unilateral'])
+        && exercise.metric.kind in ['reps', 'hold']
+        && exercise.metric.unilateral is bool
+        && exercise.prerequisites is list && exercise.prerequisites.size() == 0
+        && exercise.archived is bool;
+    }
+
+    // Estas funções espelham os schemas em src/domain/schemas.
     function isProfile(profile) {
       return profile is map
         && profile.keys().hasAll(['displayName', 'equipment', 'defaultRestSeconds'])
         && profile.keys().hasOnly(['displayName', 'equipment', 'defaultRestSeconds'])
-        && profile.displayName is string
-        && profile.displayName.size() > 0
-        && profile.displayName.size() <= 40
-        && profile.equipment is list
-        && profile.equipment.size() > 0
-        && profile.equipment.size() <= 3
-        && profile.equipment.hasOnly(['floor', 'bar', 'rings'])
+        && isName(profile.displayName, 40)
+        && isEquipment(profile.equipment)
         && profile.defaultRestSeconds is int
         && profile.defaultRestSeconds >= 0
         && profile.defaultRestSeconds <= 600;

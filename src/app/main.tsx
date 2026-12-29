@@ -15,7 +15,7 @@ const Router = preview ? MemoryRouter : BrowserRouter;
 
 createRoot(root).render(
   <StrictMode>
-    <Router>
+    <Router {...(!preview && { basename: import.meta.env.BASE_URL })}>
       <App installable={!preview} loadBackend={loadBackend} />
     </Router>
   </StrictMode>,

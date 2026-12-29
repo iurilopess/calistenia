@@ -1,26 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
-
-const password = 'senha-de-teste';
-const newEmail = () => `${crypto.randomUUID()}@example.com`;
-
-async function signUp(page: Page, email: string, name = 'Ana') {
-  await page.goto('/conta');
-  await page.getByRole('button', { name: 'Criar conta' }).click();
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill(password);
-  await page.getByRole('button', { name: 'Criar conta' }).click();
-  await page.getByLabel('Como quer ser chamado').fill(name);
-  await page.getByLabel('Argolas').check();
-  await page.getByRole('button', { name: 'Salvar perfil' }).click();
-  await expect(page.getByText('Tudo salvo na sua conta.')).toBeVisible();
-}
-
-async function signIn(page: Page, email: string, secret = password) {
-  await page.goto('/conta');
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill(secret);
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-}
+import { expect, test } from '@playwright/test';
+import { newEmail, password, signIn, signUp } from './session.ts';
 
 test('cria conta e encontra o perfil em outro aparelho', async ({ page, browser }) => {
   const email = newEmail();
