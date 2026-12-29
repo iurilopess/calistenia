@@ -30,7 +30,7 @@ const device = {
   ring: vi.fn(),
   loadRest: (id: string) => rests.get(id) ?? null,
   saveRest: (id: string, rest: Rest | null) => void (rest ? rests.set(id, rest) : rests.delete(id)),
-  loadTheme: () => 'light',
+  isIgnored: () => false, ignore: vi.fn(), loadTheme: () => 'light',
   saveTheme: vi.fn(),
 } satisfies Device;
 
@@ -40,7 +40,7 @@ const last = () => saveSession.mock.lastCall?.[0] as Session;
 
 function open(session = startSession(workout, catalog, 'sessao-1', NOW) as Session) {
   const library: Library = {
-    status: 'ready', catalog, own: new Map(), workouts: [workout], sessions: [session], sessionsFailed: false, confirmed: true,
+    status: 'ready', catalog, own: new Map(), workouts: [workout], sessions: [session], history: [], sessionsFailed: false, confirmed: true,
     saveState: 'synced', unreadable: 0, saveFailed: false, saveWorkout: vi.fn(), removeWorkout: vi.fn(), saveExercise: vi.fn(), saveSession, removeSession,
   };
   return render(

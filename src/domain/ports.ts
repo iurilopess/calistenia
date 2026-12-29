@@ -71,11 +71,14 @@ export interface RemovableCollection<T extends { id: string }> extends Collectio
   remove(userId: string, id: string): Promise<void>;
 }
 
+/** Cada abertura do app pode ler este tanto de sessões, e o plano gratuito tem cota diária de leituras. */
+export const HISTORY_LIMIT = 200;
+
 export interface Backend {
   auth: AuthPort;
   profiles: ProfileRepository;
   workouts: RemovableCollection<Workout>;
-  /** A assinatura entrega só as sessões em andamento. */
+  /** A assinatura entrega as HISTORY_LIMIT sessões mais recentes, em andamento ou terminadas. */
   sessions: RemovableCollection<Session>;
   /** Sem exclusão: um exercício usado em treinos é arquivado. */
   exercises: Collection<CustomExercise>;
@@ -97,6 +100,9 @@ export interface Device {
   /** O descanso fica só no aparelho, para continuar depois de reabrir a página. */
   loadRest(sessionId: string): Rest | null;
   saveRest(sessionId: string, rest: Rest | null): void;
+  /** Sugestões ignoradas ficam só neste aparelho. */
+  isIgnored(suggestion: string): boolean;
+  ignore(suggestion: string): void;
   loadTheme(): Theme;
   /** Aplica na hora e guarda neste aparelho. */
   saveTheme(theme: Theme): void;

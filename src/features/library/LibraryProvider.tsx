@@ -48,7 +48,7 @@ export function LibraryProvider({ catalog: base, children }: { catalog: Catalog;
       ),
       backend.sessions.subscribe(
         userId,
-        (snapshot) => update((current) => ({ sessions: receive(snapshot, current.sessions?.pending, isActive) })),
+        (snapshot) => update((current) => ({ sessions: receive(snapshot, current.sessions?.pending) })),
         failAs('sessionsFailed'),
       ),
     ];
@@ -70,6 +70,7 @@ export function LibraryProvider({ catalog: base, children }: { catalog: Catalog;
         },
       );
     };
+    const sessions = data?.sessions && [...data.sessions.items].sort((a, b) => b.startedAt.localeCompare(a.startedAt));
     const collections = [data?.workouts, data?.exercises, data?.sessions];
     return {
       status:
@@ -85,10 +86,8 @@ export function LibraryProvider({ catalog: base, children }: { catalog: Catalog;
       catalog: extendCatalog(base, own),
       own: new Map(own.map((exercise) => [exercise.id, exercise])),
       workouts: [...(data?.workouts?.items ?? [])].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true })),
-      sessions:
-        data?.sessions?.items
-          .filter(isActive)
-          .sort((a, b) => b.startedAt.localeCompare(a.startedAt)) ?? null,
+      sessions: sessions?.filter((session) => session.status === 'in_progress') ?? null,
+      history: sessions?.filter((session) => session.status !== 'in_progress') ?? null,
       sessionsFailed: data?.sessionsFailed ?? false,
       confirmed: data?.workouts?.confirmed ?? false,
       saveState: collections.some((c) => c && c.pending.size > 0)
@@ -108,8 +107,6 @@ export function LibraryProvider({ catalog: base, children }: { catalog: Catalog;
 
   return <LibraryContext value={library}>{children}</LibraryContext>;
 }
-
-const isActive = (session: Session) => session.status === 'in_progress';
 
 type Key = 'workouts' | 'exercises' | 'sessions';
 type Item<K extends Key> = NonNullable<Data[K]>['items'][number];

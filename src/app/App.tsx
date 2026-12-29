@@ -12,6 +12,7 @@ import { WorkoutPage } from '../features/workouts/WorkoutPage.tsx';
 import { WorkoutsPage } from '../features/workouts/WorkoutsPage.tsx';
 import { DeviceContext } from '../features/session/device.ts';
 import { SessionPage } from '../features/session/SessionPage.tsx';
+import { HistoryPage } from '../features/history/HistoryPage.tsx';
 import { CreditsPage } from '../features/demos/CreditsPage.tsx';
 import { InstallGuide } from '../features/install/InstallGuide.tsx';
 import { UpdatePrompt } from '../features/install/UpdatePrompt.tsx';
@@ -37,6 +38,7 @@ export function App({ installable, loadBackend, device }: AppProps) {
           <Route path="/treinos" element={<WorkoutsPage />} />
           <Route path="/treinos/:id" element={<WorkoutPage />} />
           <Route path="/sessao/:id" element={<SessionPage />} />
+          <Route path="/historico" element={<HistoryPage />} />
           <Route path="/conta" element={<AccountPage />} />
           <Route path="/creditos" element={<CreditsPage />} />
           <Route path="*" element={<NotFoundPage />} />

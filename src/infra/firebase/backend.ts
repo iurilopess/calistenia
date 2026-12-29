@@ -16,15 +16,16 @@ import {
   connectFirestoreEmulator,
   doc,
   initializeFirestore,
+  limit,
   onSnapshot,
+  orderBy,
   persistentLocalCache,
   persistentMultipleTabManager,
   serverTimestamp,
   setDoc,
   waitForPendingWrites,
-  where,
 } from 'firebase/firestore';
-import type { Backend } from '../../domain/ports.ts';
+import { HISTORY_LIMIT, type Backend } from '../../domain/ports.ts';
 import { Profile } from '../../domain/schemas/profile.ts';
 import { Session } from '../../domain/schemas/session.ts';
 import { CustomExercise, Workout } from '../../domain/schemas/workout.ts';
@@ -122,7 +123,7 @@ export async function createFirebaseBackend({ options, emulator }: FirebaseConfi
     },
 
     workouts: firestoreCollection(db, 'workouts', Workout),
-    sessions: firestoreCollection(db, 'sessions', Session, where('status', '==', 'in_progress')),
+    sessions: firestoreCollection(db, 'sessions', Session, orderBy('startedAt', 'desc'), limit(HISTORY_LIMIT)),
     exercises: firestoreCollection(db, 'exercises', CustomExercise),
 
     hasUnsentChanges: () =>

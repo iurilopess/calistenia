@@ -18,6 +18,7 @@ export function MainNav() {
       {account.status !== 'unavailable' && (
         <>
           <NavLink to="/treinos">Treinos</NavLink>
+          <NavLink to="/historico">Histórico</NavLink>
           <NavLink to="/conta">{name}</NavLink>
         </>
       )}

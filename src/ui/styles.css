@@ -69,7 +69,7 @@ button { cursor: pointer; touch-action: manipulation; }
   text-underline-offset: 4px;
 }
 
-.main-nav { display: flex; gap: 20px; margin-bottom: 8px; }
+.main-nav { display: flex; gap: clamp(12px, 4.6vw, 20px); margin-bottom: 8px; }
 .main-nav a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; border-bottom: 3px solid transparent; }
 .main-nav a:last-child { display: block; line-height: 41px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .main-nav a[aria-current] { border-color: currentcolor; font-weight: 650; }
@@ -119,6 +119,8 @@ h2 { font-size: 22px; line-height: 1.2; font-weight: 750; }
 .block { display: block; padding: 16px; border-radius: 18px; background: var(--surface); color: inherit; text-decoration: none; }
 .block strong { display: block; font-weight: 700; }
 .block span { display: block; color: var(--soft); font-size: 15px; }
+.block .options { margin-top: 10px; gap: 8px 20px; }
+.block .primary { min-height: 44px; padding: 8px 18px; text-align: left; }
 .alerts { padding-top: 0; padding-bottom: 14px; }
 .note { margin-top: 8px; color: var(--soft); }
 .empty { padding: 24px var(--gutter); }

@@ -3,6 +3,16 @@ import { Rest } from '../../domain/timer/timer.ts';
 
 const restKey = (sessionId: string) => `rest:${sessionId}`;
 
+const IGNORED_KEY = 'ignored-suggestions';
+function loadIgnored(): unknown[] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(IGNORED_KEY) ?? '[]');
+    return Array.isArray(stored) ? stored : [];
+  } catch {
+    return [];
+  }
+}
+
 export function createBrowserDevice(): Device {
   let audio: AudioContext | null = null;
 
@@ -45,6 +55,15 @@ export function createBrowserDevice(): Device {
         else localStorage.removeItem(restKey(sessionId));
       } catch {
         // Sem armazenamento, o descanso só não sobrevive a fechar a página.
+      }
+    },
+
+    isIgnored: (suggestion) => loadIgnored().includes(suggestion),
+    ignore(suggestion) {
+      try {
+        localStorage.setItem(IGNORED_KEY, JSON.stringify([suggestion, ...loadIgnored()].slice(0, 100)));
+      } catch {
+        // Sem armazenamento, a sugestão volta na próxima abertura.
       }
     },
 

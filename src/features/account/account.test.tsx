@@ -31,7 +31,7 @@ function open(backend: Backend | null) {
   const load = backend && (async () => backend);
   render(
     <MemoryRouter>
-      <DeviceContext value={{ keepAwake: null, prepareSound: vi.fn(), ring: vi.fn(), loadRest: () => null, saveRest: vi.fn(), loadTheme: () => 'light', saveTheme: vi.fn() }}>
+      <DeviceContext value={{ keepAwake: null, prepareSound: vi.fn(), ring: vi.fn(), loadRest: () => null, saveRest: vi.fn(), isIgnored: () => false, ignore: vi.fn(), loadTheme: () => 'light', saveTheme: vi.fn() }}>
       <AccountProvider load={load}>
         <AccountPage />
       </AccountProvider>

@@ -4,6 +4,7 @@ import type { Workout } from '../../domain/schemas/workout.ts';
 import { MAX_ITEMS, Workout as WorkoutSchema } from '../../domain/schemas/workout.ts';
 import { addItem, moveItem, nextInstant, suggestName } from '../../domain/workouts/workout.ts';
 import { useAccount } from '../account/account.ts';
+import { Suggestions } from '../history/Suggestions.tsx';
 import { useLibrary } from '../library/library.ts';
 import { SaveStatus } from '../library/SaveStatus.tsx';
 import { LibraryGate } from '../library/LibraryGate.tsx';
@@ -113,6 +114,7 @@ function WorkoutEditor({ id }: { id: string }) {
           <StartWorkout workout={workout} />
         </section>
       )}
+      {stored && <Suggestions workout={workout} onChange={(items) => change({ items })} />}
       <section aria-label="Montagem do treino">
         <div className="form">
           <label>

@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import type { ActiveSession, EndedSession, Session, SetLog } from '../../domain/schemas/session.ts';
 import { endSession, isItemDone, loggedSets, logSet, missingSets, nextItem, undoSet } from '../../domain/session/session.ts';
 import { startRest, type Rest } from '../../domain/timer/timer.ts';
 import { demos } from '../../data/demos.ts';
 import { Demo } from '../demos/Demo.tsx';
 import { Thumb } from '../demos/Thumb.tsx';
+import type { Workout } from '../../domain/schemas/workout.ts';
+import { describeDay } from '../history/describe.ts';
+import { Suggestions, useApplySuggestion } from '../history/Suggestions.tsx';
 import { useLibrary } from '../library/library.ts';
 import { SaveStatus } from '../library/SaveStatus.tsx';
 import { LibraryGate } from '../library/LibraryGate.tsx';
@@ -23,7 +26,7 @@ function SessionScreen({ id }: { id: string }) {
   const library = useLibrary();
   // Depois do primeiro registro vale o que está nesta tela, não o que volta do banco.
   const [local, setLocal] = useState<Session | null>(null);
-  const session = local ?? library.sessions?.find((other) => other.id === id);
+  const session = local ?? [...(library.sessions ?? []), ...(library.history ?? [])].find((other) => other.id === id);
 
   const save = (next: Session) => {
     setLocal(next);
@@ -44,7 +47,7 @@ function SessionScreen({ id }: { id: string }) {
           {library.sessionsFailed
             ? 'Não foi possível carregar o treino em andamento. Feche e abra o app para tentar de novo.'
             : library.sessions
-              ? 'Este treino já terminou ou ainda não chegou a este aparelho.'
+              ? 'Este treino foi apagado ou ainda não chegou a este aparelho.'
               : 'Carregando…'}
         </p>
       </LibraryGate>
@@ -52,10 +55,10 @@ function SessionScreen({ id }: { id: string }) {
   );
 }
 
-const Back = () => (
+const Back = ({ history = false }) => (
   <nav aria-label="Navegação">
-    <Link to="/treinos" className="back">
-      Treinos
+    <Link to={history ? '/historico' : '/treinos'} className="back">
+      {history ? 'Histórico' : 'Treinos'}
     </Link>
   </nav>
 );
@@ -235,7 +238,13 @@ function Running({ session, onChange }: { session: ActiveSession; onChange: (ses
 }
 
 function Summary({ session }: { session: EndedSession }) {
-  const { saveFailed, catalog } = useLibrary();
+  const { saveFailed, catalog, workouts, history, removeSession } = useLibrary();
+  const navigate = useNavigate();
+  const fromHistory = (useLocation().state as { from?: string } | null)?.from === 'history';
+  const [deleting, setDeleting] = useState(false);
+  // A sugestão parte do último treino concluído. Em um antigo, ela não faria sentido.
+  const latest = history?.find((other) => other.status === 'completed')?.id === session.id;
+  const workout = latest ? workouts.find((other) => other.id === session.workoutId) : undefined;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -243,13 +252,16 @@ function Summary({ session }: { session: EndedSession }) {
     <main>
       <title>{`${session.workoutName} · Calistenia`}</title>
       <header className="hero">
-        <Back />
+        <Back history={fromHistory} />
         <h1>{session.status === 'completed' ? 'Treino concluído' : 'Treino abandonado'}</h1>
         <p>
           {session.workoutName} · {describeDuration(session.startedAt, session.endedAt)}
         </p>
+        <p>{describeDay(session.startedAt)}</p>
       </header>
-      <section aria-label="Séries feitas">
+      {workout && <NextTime workout={workout} session={session} />}
+      <section aria-labelledby="done">
+        <h2 id="done">Séries feitas</h2>
         <ul className="blocks progress">
           {session.items.map((item) => (
             <li key={item.exerciseId} className="block with-thumb">
@@ -272,6 +284,38 @@ function Summary({ session }: { session: EndedSession }) {
           <SaveStatus />
         )}
       </section>
+      <section aria-label="Apagar treino">
+        {deleting ? (
+          <>
+            <p role="alert">Apagar este treino do histórico? Não dá para desfazer, e as próximas sugestões deixam de contar com ele.</p>
+            <div className="options">
+              <button type="button" className="secondary" onClick={() => setDeleting(false)}>
+                Manter
+              </button>
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  removeSession(session.id);
+                  void navigate('/historico', { replace: true });
+                }}
+              >
+                Apagar de vez
+              </button>
+            </div>
+          </>
+        ) : (
+          <button type="button" className="link" onClick={() => setDeleting(true)}>
+            Apagar do histórico
+          </button>
+        )}
+      </section>
     </main>
   );
+}
+
+function NextTime({ workout, session }: { workout: Workout; session: EndedSession }) {
+  const apply = useApplySuggestion(workout);
+  const done = new Set(session.items.filter((item) => item.sets.length > 0).map((item) => item.exerciseId));
+  return <Suggestions workout={workout} only={done} onChange={apply} />;
 }
