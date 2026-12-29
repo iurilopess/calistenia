@@ -5,6 +5,7 @@ import { endSession, isItemDone, loggedSets, logSet, missingSets, nextItem, undo
 import { startRest, type Rest } from '../../domain/timer/timer.ts';
 import { demos } from '../../data/demos.ts';
 import { Demo } from '../demos/Demo.tsx';
+import { Thumb } from '../demos/Thumb.tsx';
 import { useLibrary } from '../library/library.ts';
 import { SaveStatus } from '../library/SaveStatus.tsx';
 import { LibraryGate } from '../library/LibraryGate.tsx';
@@ -151,9 +152,10 @@ function Running({ session, onChange }: { session: ActiveSession; onChange: (ses
 
       <section aria-labelledby="progress">
         <h2 id="progress">Exercícios</h2>
-        <ol className="rows progress">
+        <ol className="blocks progress">
           {session.items.map((other, index) => (
-            <li key={other.exerciseId} aria-current={index === current ? 'step' : undefined}>
+            <li key={other.exerciseId} className="block with-thumb" aria-current={index === current ? 'step' : undefined}>
+              <Thumb id={other.exerciseId} name={other.exerciseName} category={library.catalog.get(other.exerciseId)?.category} />
               <strong>{other.exerciseName}</strong>
               <span>
                 {other.sets.length} de {other.prescription.sets} séries
@@ -233,7 +235,7 @@ function Running({ session, onChange }: { session: ActiveSession; onChange: (ses
 }
 
 function Summary({ session }: { session: EndedSession }) {
-  const { saveFailed } = useLibrary();
+  const { saveFailed, catalog } = useLibrary();
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -248,9 +250,10 @@ function Summary({ session }: { session: EndedSession }) {
         </p>
       </header>
       <section aria-label="Séries feitas">
-        <ul className="rows progress">
+        <ul className="blocks progress">
           {session.items.map((item) => (
-            <li key={item.exerciseId}>
+            <li key={item.exerciseId} className="block with-thumb">
+              <Thumb id={item.exerciseId} name={item.exerciseName} category={catalog.get(item.exerciseId)?.category} />
               <strong>{item.exerciseName}</strong>
               {item.sets.length === 0 && <span>Nenhuma série</span>}
               {item.sets.map((set, i) => (

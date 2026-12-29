@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Profile } from '../../domain/schemas/profile.ts';
 import { useAccount, type AccountState } from './account.ts';
+import { Appearance } from './Appearance.tsx';
 import { AuthForm } from './AuthForm.tsx';
 import { MainNav } from './MainNav.tsx';
 import { describeRest, equipmentNames } from './profile-options.ts';
@@ -17,6 +18,7 @@ export function AccountPage() {
         {account.status === 'signed-in' && <p>{account.user.email}</p>}
       </header>
       <Content account={account} />
+      <Appearance />
     </main>
   );
 }

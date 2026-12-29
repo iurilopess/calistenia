@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 test('filtra, abre um exercício e volta sem perder o filtro', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Puxar' }).click();
+  await page.getByRole('button', { name: 'Puxar', exact: true }).click();
   await page.getByRole('button', { name: 'Barras' }).click();
   await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Puxar']);
 
@@ -14,7 +14,7 @@ test('filtra, abre um exercício e volta sem perder o filtro', async ({ page }) 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Barra supinada');
   await page.getByRole('button', { name: 'Voltar' }).click();
   await page.getByRole('button', { name: 'Voltar' }).click();
-  await expect(page.getByRole('button', { name: 'Puxar' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Puxar', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('busca sem acento e limpa os filtros', async ({ page }) => {
@@ -92,4 +92,27 @@ test('leva aos créditos e avisa quando não há ilustração exata', async ({ p
   await page.goto('/');
   await page.getByRole('link', { name: 'Créditos das ilustrações' }).click();
   await expect(page.getByRole('heading', { level: 2 })).toHaveCount(3);
+});
+
+test('é claro por padrão e segue o aparelho quando a pessoa pede', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.goto('/conta');
+  expect(await background()).toBe('rgb(255, 255, 255)');
+
+  await page.getByLabel('Seguir o tema do aparelho').check();
+  expect(await background()).toBe('rgb(63, 42, 73)');
+  await page.reload();
+  await expect(page.getByLabel('Seguir o tema do aparelho')).toBeChecked();
+  expect(await background()).toBe('rgb(63, 42, 73)');
+  await page.emulateMedia({ colorScheme: 'light' });
+  expect(await background()).toBe('rgb(255, 255, 255)');
+});
+
+test('separa os grupos e abre um deles inteiro', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Empurrar', 'Puxar', 'Pernas', 'Core', 'Skills e estáticos']);
+  await page.getByRole('button', { name: 'Ver os 9 de Pernas' }).click();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Pernas']);
+  await expect(page.getByRole('status')).toHaveText('9 exercícios');
 });

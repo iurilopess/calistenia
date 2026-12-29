@@ -30,6 +30,7 @@ export function ExerciseFilters({ filter, onChange }: ExerciseFiltersProps) {
         {Category.options.map((category) => (
           <Chip
             key={category}
+            group={category}
             pressed={filter.category === category}
             onClick={() => onChange({ category: filter.category === category ? undefined : category })}
           >

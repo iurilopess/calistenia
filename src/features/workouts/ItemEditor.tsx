@@ -32,7 +32,7 @@ export function ItemEditor({ item, exercise, first, last, onChange, onMove, onRe
     <li>
       <details>
         <summary className="with-thumb">
-          <Thumb id={item.exerciseId} name={exercise?.name ?? '?'} />
+          <Thumb id={item.exerciseId} name={exercise?.name ?? '?'} category={exercise?.category} />
           <strong>{exercise?.name ?? 'Exercício indisponível'}</strong>
           <span>{describePrescription(prescription, exercise)}</span>
         </summary>

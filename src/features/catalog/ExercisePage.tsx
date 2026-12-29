@@ -44,7 +44,7 @@ export function ExercisePage() {
   return (
     <main>
       <title>{`${exercise.name} · Calistenia`}</title>
-      <header className="hero">
+      <header className="hero tinted" data-group={exercise.category}>
         <nav aria-label="Navegação">
           <button type="button" className="back" onClick={back}>
             Voltar
@@ -83,13 +83,13 @@ function Progression({ exercise, catalog }: { exercise: Exercise; catalog: Catal
         {exercise.prerequisites.length === 0 ? (
           <p className="note">Não tem pré-requisito. É um ponto de partida.</p>
         ) : (
-          <ul className="rows">
+          <ul className="cards">
             {exercise.prerequisites.map((prerequisite) => {
               const required = catalog.get(prerequisite.exerciseId);
               return (
                 required && (
                   <li key={required.id}>
-                    <Link to={`/exercicio/${required.id}`} className="with-thumb">
+                    <Link to={`/exercicio/${required.id}`} className="card">
                       <Thumb {...required} />
                       <strong>{required.name}</strong>
                       <span>{describeGoal(prerequisite, required)}</span>
@@ -107,10 +107,10 @@ function Progression({ exercise, catalog }: { exercise: Exercise; catalog: Catal
         {next.length === 0 ? (
           <p className="note">É o fim desta progressão no catálogo.</p>
         ) : (
-          <ul className="rows">
+          <ul className="cards">
             {next.map((variation) => (
               <li key={variation.id}>
-                <Link to={`/exercicio/${variation.id}`} className="with-thumb">
+                <Link to={`/exercicio/${variation.id}`} className="card">
                   <Thumb {...variation} />
                   <strong>{variation.name}</strong>
                   <span>{categoryLabel[variation.category]}</span>

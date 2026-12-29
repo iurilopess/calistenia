@@ -1,12 +1,13 @@
 import { Link, useSearchParams } from 'react-router';
-import { filterExercises, type Catalog, type CatalogFilter } from '../../domain/catalog/catalog.ts';
-import { Category, type Exercise } from '../../domain/schemas/exercise.ts';
+import { filterExercises, type CatalogFilter } from '../../domain/catalog/catalog.ts';
+import type { Exercise } from '../../domain/schemas/exercise.ts';
 import { MainNav } from '../account/MainNav.tsx';
 import { Thumb } from '../demos/Thumb.tsx';
 import { useLibrary } from '../library/library.ts';
+import { ExerciseGroups } from './ExerciseGroups.tsx';
 import { ExerciseFilters, ExerciseSearch } from './ExerciseFilters.tsx';
 import { readFilter, writeFilter } from './filter-params.ts';
-import { categoryLabel, describeEquipment, describeMetric } from './labels.ts';
+import { describeMetric } from './labels.ts';
 
 export function CatalogPage() {
   const { catalog, own, status } = useLibrary();
@@ -46,28 +47,23 @@ export function CatalogPage() {
 
       {found.length === 0 && <p className="empty">Nenhum exercício combina com esses filtros.</p>}
 
-      {Category.options.map((category) => {
-        const group = found.filter((exercise) => exercise.category === category);
-        return (
-          group.length > 0 && (
-            <section key={category} aria-labelledby={`group-${category}`}>
-              <h2 id={`group-${category}`}>{categoryLabel[category]}</h2>
-              <ul className="rows">
-                {group.map((exercise) => (
-                  <Row key={exercise.id} exercise={exercise} catalog={catalog} own={own.has(exercise.id)} />
-                ))}
-              </ul>
-            </section>
-          )
-        );
-      })}
+      <ExerciseGroups
+        exercises={found}
+        filtered={active}
+        onShowAll={(category) => {
+          change({ category });
+          window.scrollTo(0, 0);
+        }}
+      >
+        {(exercise) => <Card key={exercise.id} exercise={exercise} own={own.has(exercise.id)} />}
+      </ExerciseGroups>
 
       {archived.length > 0 && (
         <section aria-labelledby="archived">
           <h2 id="archived">Arquivados</h2>
-          <ul className="rows">
+          <ul className="cards">
             {archived.map((exercise) => (
-              <Row key={exercise.id} exercise={exercise} catalog={catalog} own />
+              <Card key={exercise.id} exercise={exercise} own />
             ))}
           </ul>
         </section>
@@ -80,17 +76,14 @@ export function CatalogPage() {
   );
 }
 
-function Row({ exercise, catalog, own }: { exercise: Exercise; catalog: Catalog; own: boolean }) {
-  const required = exercise.prerequisites.map((p) => catalog.get(p.exerciseId)?.name).join(' e ');
+function Card({ exercise, own }: { exercise: Exercise; own: boolean }) {
   return (
     <li>
-      <Link to={`/exercicio/${exercise.id}`} className="with-thumb">
+      <Link to={`/exercicio/${exercise.id}`} className="card">
         <Thumb {...exercise} />
         <strong>{exercise.name}</strong>
-        <span>
-          {describeMetric(exercise)} · {describeEquipment(exercise.equipment)}
-        </span>
-        <span>{own ? 'Criado por você' : required ? `Depois de ${required}` : 'Ponto de partida'}</span>
+        <span>{describeMetric(exercise)}</span>
+        {own && <span>Criado por você</span>}
       </Link>
     </li>
   );

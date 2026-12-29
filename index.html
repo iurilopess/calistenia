@@ -5,10 +5,15 @@
     <title>Calistenia</title>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Catálogo e treinos de calistenia, com ou sem internet." />
-    <meta name="theme-color" content="#1238c9" />
     <meta name="apple-mobile-web-app-title" content="Calistenia" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // Antes de desenhar, para não piscar. A escolha é feita na tela Conta.
+      try {
+        if (localStorage.getItem('theme') === 'device') document.documentElement.dataset.theme = 'device';
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -84,7 +84,10 @@ export interface Backend {
   notice?: string;
 }
 
-/** Recursos do aparelho usados durante o treino. */
+/** Claro sempre, ou claro e escuro conforme o aparelho. */
+export type Theme = 'light' | 'device';
+
+/** Recursos e preferências do aparelho. */
 export interface Device {
   /** Mantém a tela acesa até chamar a função devolvida. Nulo quando o navegador não oferece isso. */
   keepAwake: (() => () => void) | null;
@@ -94,4 +97,7 @@ export interface Device {
   /** O descanso fica só no aparelho, para continuar depois de reabrir a página. */
   loadRest(sessionId: string): Rest | null;
   saveRest(sessionId: string, rest: Rest | null): void;
+  loadTheme(): Theme;
+  /** Aplica na hora e guarda neste aparelho. */
+  saveTheme(theme: Theme): void;
 }

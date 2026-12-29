@@ -25,7 +25,7 @@ test('cria exercício, monta treino offline e abre em outro aparelho', async ({ 
   await expect(page.getByRole('button', { name: 'Argolas', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /^Prancha na argola/ }).click();
   await page.getByRole('searchbox').fill('remada');
-  await page.locator('.rows button:enabled').first().click();
+  await page.locator('.card:enabled').first().click();
   await page.getByRole('button', { name: 'Concluir' }).click();
   await page.getByText('Prancha na argola').click();
   await page.getByRole('button', { name: 'Aumentar séries' }).first().click();

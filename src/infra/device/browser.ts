@@ -47,6 +47,17 @@ export function createBrowserDevice(): Device {
         // Sem armazenamento, o descanso só não sobrevive a fechar a página.
       }
     },
+
+    // O index.html já aplicou o tema guardado.
+    loadTheme: () => (document.documentElement.dataset.theme === 'device' ? 'device' : 'light'),
+    saveTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      try {
+        localStorage.setItem('theme', theme);
+      } catch {
+        // Sem armazenamento, a escolha vale até fechar a página.
+      }
+    },
   };
 }
 

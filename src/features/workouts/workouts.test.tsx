@@ -58,7 +58,7 @@ function open(backend: Backend, entry: string | { pathname: string; state: unkno
     <MemoryRouter initialEntries={[entry]}>
       <AccountProvider load={load}>
         <LibraryProvider catalog={catalog}>
-          <DeviceContext value={{ keepAwake: null, prepareSound: vi.fn(), ring: vi.fn(), loadRest: () => null, saveRest: vi.fn() }}>
+          <DeviceContext value={{ keepAwake: null, prepareSound: vi.fn(), ring: vi.fn(), loadRest: () => null, saveRest: vi.fn(), loadTheme: () => 'light', saveTheme: vi.fn() }}>
           <Routes>
             <Route path="/treinos" element={<WorkoutsPage />} />
             <Route path="/treinos/:id" element={<WorkoutPage />} />

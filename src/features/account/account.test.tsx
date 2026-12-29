@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Backend, ProfileSnapshot } from '../../domain/ports.ts';
+import { DeviceContext } from '../session/device.ts';
 import { toProfileState } from './account.ts';
 import { AccountPage } from './AccountPage.tsx';
 import { AccountProvider } from './AccountProvider.tsx';
@@ -30,9 +31,11 @@ function open(backend: Backend | null) {
   const load = backend && (async () => backend);
   render(
     <MemoryRouter>
+      <DeviceContext value={{ keepAwake: null, prepareSound: vi.fn(), ring: vi.fn(), loadRest: () => null, saveRest: vi.fn(), loadTheme: () => 'light', saveTheme: vi.fn() }}>
       <AccountProvider load={load}>
         <AccountPage />
       </AccountProvider>
+      </DeviceContext>
     </MemoryRouter>,
   );
 }

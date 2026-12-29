@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { filterExercises, type CatalogFilter } from '../../domain/catalog/catalog.ts';
 import type { Equipment, Exercise } from '../../domain/schemas/exercise.ts';
 import { MAX_ITEMS } from '../../domain/schemas/workout.ts';
+import { ExerciseGroups } from '../catalog/ExerciseGroups.tsx';
 import { ExerciseFilters, ExerciseSearch } from '../catalog/ExerciseFilters.tsx';
-import { categoryLabel, describeMetric } from '../catalog/labels.ts';
+import { describeMetric } from '../catalog/labels.ts';
 import { Thumb } from '../demos/Thumb.tsx';
 import { useLibrary } from '../library/library.ts';
 
@@ -39,27 +40,32 @@ export function ExercisePicker({ workoutName, added, full, equipment, onAdd, onC
         <ExerciseSearch filter={filter} onChange={change} />
       </header>
       <ExerciseFilters filter={filter} onChange={change} />
-      <section aria-label="Exercícios">
+      <section aria-label="Avisos" className="alerts">
         {full && <p className="note" role="status">O treino chegou ao limite de {MAX_ITEMS} exercícios.</p>}
         {found.length === 0 && <p className="note">Nenhum exercício combina com esses filtros.</p>}
-        <ul className="rows">
-          {found.map((exercise) => {
-            const included = added.has(exercise.id);
-            return (
-              <li key={exercise.id}>
-                <button type="button" className="with-thumb" disabled={included || full} onClick={() => onAdd(exercise)}>
-                  <Thumb {...exercise} />
-                  <strong>{exercise.name}</strong>
-                  <span>
-                    {categoryLabel[exercise.category]} · {describeMetric(exercise)}
-                  </span>
-                  <em>{included ? 'No treino' : full ? '' : 'Adicionar'}</em>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
       </section>
+      <ExerciseGroups
+        exercises={found}
+        filtered={filter.category !== undefined || Boolean(filter.query)}
+        onShowAll={(category) => {
+          change({ category });
+          window.scrollTo(0, 0);
+        }}
+      >
+        {(exercise) => {
+          const included = added.has(exercise.id);
+          return (
+            <li key={exercise.id}>
+              <button type="button" className="card" disabled={included || full} onClick={() => onAdd(exercise)}>
+                <Thumb {...exercise} />
+                <strong>{exercise.name}</strong>
+                <span>{describeMetric(exercise)}</span>
+                <em>{included ? 'No treino' : full ? '' : 'Adicionar'}</em>
+              </button>
+            </li>
+          );
+        }}
+      </ExerciseGroups>
       <div className="dock">
         <button type="button" className="primary" onClick={onClose}>
           Concluir

@@ -30,6 +30,8 @@ const device = {
   ring: vi.fn(),
   loadRest: (id: string) => rests.get(id) ?? null,
   saveRest: (id: string, rest: Rest | null) => void (rest ? rests.set(id, rest) : rests.delete(id)),
+  loadTheme: () => 'light',
+  saveTheme: vi.fn(),
 } satisfies Device;
 
 const saveSession = vi.fn<(session: Session) => void>();

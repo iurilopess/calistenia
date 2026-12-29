@@ -41,16 +41,17 @@ function WorkoutList() {
             : 'Nenhum treino neste aparelho. Se você já montou algum, conecte-se à internet para carregá-lo.'}
         </p>
       ) : (
-        <ul className="rows">
+        <ul className="blocks">
           {workouts.map((workout) => (
             <li key={workout.id}>
-              <Link to={`/treinos/${workout.id}`}>
+              <Link to={`/treinos/${workout.id}`} className="block">
                 <strong>{workout.name}</strong>
                 <span>{workout.items.map((item) => catalog.get(item.exerciseId)?.name ?? 'Exercício indisponível').join(', ')}</span>
                 <div className="thumbs">
-                  {workout.items.slice(0, 5).map(({ exerciseId }) => (
-                    <Thumb key={exerciseId} id={exerciseId} name={catalog.get(exerciseId)?.name ?? '?'} />
-                  ))}
+                  {workout.items.slice(0, 4).map(({ exerciseId }) => {
+                    const exercise = catalog.get(exerciseId);
+                    return <Thumb key={exerciseId} id={exerciseId} name={exercise?.name ?? '?'} category={exercise?.category} />;
+                  })}
                 </div>
               </Link>
             </li>

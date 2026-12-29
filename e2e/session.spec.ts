@@ -10,7 +10,7 @@ test('treina offline, retoma depois de fechar e conclui', async ({ page, context
   await page.goto('/treinos');
   await page.getByRole('link', { name: 'Montar treino' }).click();
   await page.getByRole('button', { name: 'Adicionar exercício' }).click();
-  await page.getByRole('button', { name: /^Remada invertida Puxar/ }).click();
+  await page.getByRole('button', { name: /^Remada invertida Rep/ }).click();
   await page.getByRole('button', { name: 'Concluir' }).click();
   await expect(page.getByText('Tudo salvo na sua conta.')).toBeVisible();
 
@@ -42,6 +42,6 @@ test('treina offline, retoma depois de fechar e conclui', async ({ page, context
   await expect(other.getByText('Tudo salvo na sua conta.')).toBeVisible();
 
   await page.goto('/treinos');
-  await expect(page.locator('.rows').getByRole('link', { name: /^Treino A/ })).toBeVisible();
+  await expect(page.locator('.blocks').getByRole('link', { name: /^Treino A/ })).toBeVisible();
   await expect(page.getByText('Treino em andamento')).toHaveCount(0);
 });
